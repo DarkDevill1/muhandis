@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>muhandis - an engineering tutor that solves and explains in Arabic and English</title>
+<meta name="description" content="Photograph an engineering problem and get a step by step solution explained in Arabic and English side by side, then three practice questions on the same concept. Runs on your own Gemini key, nothing else leaves the device.">
+<meta name="theme-color" content="#0b0e14">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+      <rect width="40" height="40" rx="10" fill="#111726"></rect>
+      <path d="M12 28V12l8 9 8-9v16" stroke="#7c9cff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+    </svg>
+    <div class="brand-text">
+      <h1 data-i18n="app.name">muhandis</h1>
+      <p data-i18n="app.tagline">Photograph an engineering problem.</p>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-view="solve" class="active" data-i18n="nav.solve">Solve</button>
+    <button data-view="history" data-i18n="nav.history">History</button>
+    <button data-view="settings" data-i18n="nav.settings">Settings</button>
+  </nav>
+  <div class="top-right">
+    <span class="dot" id="connectivity" title=""></span>
+    <button class="ghost small" id="install" hidden data-i18n="install.button">Install</button>
+    <button class="ghost small" id="language" data-i18n="lang.switch">العربية</button>
+  </div>
+</header>
+
+<main>
+  <!-- ------------------------------------------------------------- solve -->
+  <section class="view" id="view-solve">
+    <div class="welcome" id="welcome">
+      <h2 data-i18n="welcome.title">Start with a photo of the problem</h2>
+      <p data-i18n="welcome.body"></p>
+      <div class="welcome-actions">
+        <button class="secondary" id="welcome-key" data-i18n="welcome.addKey">Add your key</button>
+        <button class="ghost" id="welcome-example" data-i18n="welcome.example">Open the worked example</button>
+      </div>
+      <div class="note-box">
+        <strong data-i18n="welcome.keyTitle"></strong>
+        <p data-i18n="welcome.keyBody"></p>
+        <a class="link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" data-i18n="welcome.getKey"></a>
+      </div>
+    </div>
+
+    <div class="capture" id="capture">
+      <div class="drop" id="drop">
+        <div class="drop-inner">
+          <h2 data-i18n="solve.drop">Drop a photo here</h2>
+          <p data-i18n="solve.dropSub"></p>
+          <div class="drop-actions">
+            <button class="primary" id="pick" data-i18n="solve.pick">Choose a photo</button>
+            <button class="secondary" id="camera" data-i18n="solve.camera">Take a photo</button>
+          </div>
+        </div>
+        <img id="preview" alt="" hidden>
+      </div>
+      <input type="file" id="file" accept="image/*" hidden>
+      <input type="file" id="file-camera" accept="image/*" capture="environment" hidden>
+      <label class="notes">
+        <span data-i18n="solve.notes"></span>
+        <textarea id="notes" rows="2" data-i18n-ph="solve.notesPlaceholder"></textarea>
+      </label>
+      <div class="run-row">
+        <button class="primary" id="run" disabled data-i18n="solve.run">Solve it</button>
+        <span class="hint" id="run-hint"></span>
+      </div>
+    </div>
+
+    <div class="running" id="running" hidden>
+      <div class="spinner" aria-hidden="true"></div>
+      <h2 data-i18n="solve.running">Reading the photo and solving</h2>
+      <p data-i18n="solve.runningHint"></p>
+    </div>
+
+    <div class="error-box" id="error" hidden>
+      <h2 data-i18n="solve.error">The request failed</h2>
+      <p id="error-text"></p>
+      <div class="error-actions">
+        <button class="secondary" id="error-retry" data-i18n="solve.retry">Try again</button>
+        <button class="ghost" id="error-settings" data-i18n="welcome.addKey">Add your key</button>
+      </div>
+    </div>
+
+    <div class="solution" id="solution" hidden>
+      <div class="solution-head">
+        <div>
+          <span class="badge-soft" id="sample-badge" hidden data-i18n="solve.sample"></span>
+          <h2 id="solution-concept"></h2>
+          <p class="muted" id="solution-legend"></p>
+        </div>
+        <div class="solution-actions">
+          <div class="segmented" id="view-mode" role="group">
+            <button data-mode="both" data-i18n="view.both">Both</button>
+            <button data-mode="en" data-i18n="view.english">English</button>
+            <button data-mode="ar" data-i18n="view.arabic">Arabic</button>
+          </div>
+          <button class="ghost small" id="new-problem" data-i18n="solve.again">New problem</button>
+        </div>
+      </div>
+      <div id="solution-body"></div>
+    </div>
+  </section>
+
+  <!-- ----------------------------------------------------------- history -->
+  <section class="view" id="view-history" hidden>
+    <div class="view-head">
+      <h2 data-i18n="history.title">Past solutions</h2>
+      <span class="muted" id="history-count"></span>
+      <button class="ghost small" id="history-clear" data-i18n="history.clear">Clear all history</button>
+    </div>
+    <div class="history-list" id="history-list"></div>
+    <p class="empty" id="history-empty" hidden data-i18n="history.empty"></p>
+  </section>
+
+  <!-- ---------------------------------------------------------- settings -->
+  <section class="view" id="view-settings" hidden>
+    <div class="view-head"><h2 data-i18n="settings.title">Settings</h2></div>
+
+    <div class="panel">
+      <label class="field">
+        <span data-i18n="settings.key">Gemini API key</span>
+        <input type="password" id="key-input" autocomplete="off" spellcheck="false" placeholder="AIza...">
+        <small data-i18n="settings.keyHint"></small>
+      </label>
+      <div class="row">
+        <button class="primary small" id="key-save" data-i18n="settings.save">Save</button>
+        <button class="secondary small" id="key-test" data-i18n="settings.test">Test the key</button>
+        <button class="ghost small" id="key-remove" data-i18n="settings.remove">Remove key</button>
+        <span class="muted" id="key-status"></span>
+      </div>
+      <label class="field">
+        <span data-i18n="settings.model">Model</span>
+        <select id="model-select"></select>
+        <small data-i18n="settings.modelHint"></small>
+      </label>
+    </div>
+
+    <div class="panel">
+      <h3 data-i18n="settings.privacy">What is sent to Google</h3>
+      <p data-i18n="settings.privacyBody"></p>
+    </div>
+
+    <div class="panel">
+      <h3 data-i18n="settings.danger">Stored on this device</h3>
+      <p class="muted"><span data-i18n="settings.historySize">History uses</span> <b id="history-size">0 KB</b></p>
+      <div class="row">
+        <button class="secondary small" id="settings-clear-history" data-i18n="settings.clearHistory">Delete history</button>
+        <button class="secondary small" id="settings-install" data-i18n="settings.install">Install the app</button>
+      </div>
+      <p class="muted" id="install-hint" data-i18n="settings.installHint"></p>
+      <p class="muted"><span data-i18n="settings.version">Version</span> <b id="version">1.0.0</b></p>
+    </div>
+  </section>
+</main>
+
+<script src="assets/katex/katex.min.js"></script>
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>

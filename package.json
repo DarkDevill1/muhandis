@@ -1,0 +1,12 @@
+{
+  "name": "muhandis",
+  "version": "1.0.0",
+  "description": "An engineering tutor in the browser: photograph a problem, get a step by step solution explained in Arabic and English side by side, then practice questions on the same concept. Runs on your own Gemini key.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "verify": "node scripts/verify-ui.mjs"
+  },
+  "keywords": ["engineering", "tutor", "arabic", "bilingual", "gemini", "pwa", "education", "physics", "math", "katex", "offline"],
+  "engines": { "node": ">=18" }
+}
